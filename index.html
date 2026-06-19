@@ -1,0 +1,865 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Rangkuman Auditing II — EACC4416 | Universitas Terbuka</title>
+<style>
+  :root {
+    --primary: #1a3a5c;
+    --secondary: #2e6da4;
+    --accent: #e8a020;
+    --light: #f4f8fc;
+    --border: #d0e0f0;
+    --text: #1e2d3d;
+    --muted: #5a7a9a;
+    --success: #1e7e4a;
+    --danger: #b03030;
+    --warn: #8a6000;
+    --white: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Segoe UI', Arial, sans-serif;
+    background: #eef4fa;
+    color: var(--text);
+    line-height: 1.7;
+    font-size: 15px;
+  }
+  /* HEADER */
+  .header {
+    background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+    color: white;
+    padding: 40px 48px 32px;
+    position: relative;
+    overflow: hidden;
+  }
+  .header::after {
+    content: '';
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 260px; height: 260px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.06);
+  }
+  .header-badge {
+    display: inline-block;
+    background: var(--accent);
+    color: white;
+    font-size: 11px;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    padding: 4px 12px;
+    border-radius: 20px;
+    margin-bottom: 14px;
+    text-transform: uppercase;
+  }
+  .header h1 { font-size: 28px; font-weight: 800; margin-bottom: 6px; }
+  .header h2 { font-size: 16px; font-weight: 400; opacity: 0.85; margin-bottom: 20px; }
+  .header-meta {
+    display: flex; gap: 24px; flex-wrap: wrap;
+    font-size: 13px; opacity: 0.8;
+  }
+  .header-meta span { display: flex; align-items: center; gap: 6px; }
+
+  /* TOC */
+  .toc {
+    background: white;
+    border-left: 4px solid var(--accent);
+    margin: 28px 32px;
+    padding: 24px 28px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.07);
+  }
+  .toc h3 { font-size: 14px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); margin-bottom: 14px; }
+  .toc ol { padding-left: 20px; }
+  .toc li { margin-bottom: 6px; }
+  .toc a { color: var(--secondary); text-decoration: none; font-weight: 500; }
+  .toc a:hover { text-decoration: underline; }
+
+  /* MAIN CONTENT */
+  .content { padding: 0 32px 48px; }
+
+  /* MODULE SECTION */
+  .module {
+    background: white;
+    border-radius: 10px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    overflow: hidden;
+  }
+  .module-header {
+    background: linear-gradient(90deg, var(--primary), var(--secondary));
+    color: white;
+    padding: 18px 28px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .module-num {
+    background: var(--accent);
+    color: white;
+    font-size: 12px;
+    font-weight: 800;
+    padding: 4px 10px;
+    border-radius: 6px;
+    white-space: nowrap;
+  }
+  .module-header h2 { font-size: 17px; font-weight: 700; }
+  .module-header p { font-size: 13px; opacity: 0.8; margin-top: 2px; }
+  .module-body { padding: 24px 28px; }
+
+  h3 {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--primary);
+    margin: 20px 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  h3::before {
+    content: '';
+    display: inline-block;
+    width: 4px; height: 16px;
+    background: var(--accent);
+    border-radius: 2px;
+  }
+
+  /* TABLES */
+  .table-wrap { overflow-x: auto; margin: 14px 0; }
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.5px;
+  }
+  thead tr { background: var(--primary); color: white; }
+  thead th { padding: 10px 14px; text-align: left; font-weight: 600; }
+  tbody tr:nth-child(even) { background: var(--light); }
+  tbody tr:hover { background: #deeaf8; }
+  tbody td { padding: 9px 14px; border-bottom: 1px solid var(--border); vertical-align: top; }
+
+  /* CALLOUT BOXES */
+  .box {
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 14px 0;
+    font-size: 13.5px;
+  }
+  .box-info { background: #e8f3ff; border-left: 4px solid var(--secondary); }
+  .box-warn { background: #fff8e6; border-left: 4px solid var(--accent); }
+  .box-danger { background: #ffeaea; border-left: 4px solid var(--danger); }
+  .box-success { background: #e8f7ee; border-left: 4px solid var(--success); }
+  .box strong { display: block; margin-bottom: 4px; font-size: 13px; text-transform: uppercase; letter-spacing: 0.5px; }
+  .box-info strong { color: var(--secondary); }
+  .box-warn strong { color: var(--warn); }
+  .box-danger strong { color: var(--danger); }
+  .box-success strong { color: var(--success); }
+
+  /* FORMULA */
+  .formula {
+    background: var(--light);
+    border: 2px dashed var(--secondary);
+    border-radius: 8px;
+    padding: 14px 20px;
+    margin: 14px 0;
+    font-family: 'Courier New', monospace;
+    font-size: 14px;
+    color: var(--primary);
+    text-align: center;
+  }
+
+  /* FLOW DIAGRAM */
+  .flow {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin: 14px 0;
+    padding: 16px;
+    background: var(--light);
+    border-radius: 8px;
+  }
+  .flow-item {
+    background: var(--primary);
+    color: white;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  .flow-arrow {
+    color: var(--accent);
+    font-size: 20px;
+    font-weight: 700;
+  }
+
+  /* TIPS SECTION */
+  .tips-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .tip-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-top: 3px solid var(--accent);
+    border-radius: 8px;
+    padding: 16px;
+    font-size: 13.5px;
+  }
+  .tip-card h4 { color: var(--primary); font-size: 13px; margin-bottom: 8px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    font-size: 11px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-right: 4px;
+  }
+  .badge-red { background: #ffeaea; color: var(--danger); }
+  .badge-blue { background: #e8f3ff; color: var(--secondary); }
+  .badge-green { background: #e8f7ee; color: var(--success); }
+  .badge-yellow { background: #fff8e6; color: var(--warn); }
+
+  /* REFERENCE */
+  .reference {
+    background: var(--primary);
+    color: rgba(255,255,255,0.85);
+    padding: 20px 28px;
+    border-radius: 8px;
+    font-size: 13px;
+    margin-top: 16px;
+  }
+  .reference h4 { color: var(--accent); font-size: 13px; margin-bottom: 10px; text-transform: uppercase; letter-spacing: 1px; }
+  .reference li { margin-bottom: 4px; }
+
+  /* FOOTER */
+  .footer {
+    text-align: center;
+    padding: 28px;
+    font-size: 12px;
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    background: white;
+  }
+
+  /* SECTION LABEL */
+  .section-label {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-top: 20px;
+    margin-bottom: 8px;
+  }
+
+  ul.checklist { list-style: none; padding-left: 4px; }
+  ul.checklist li::before { content: '✓ '; color: var(--success); font-weight: 700; }
+  ul.checklist li { margin-bottom: 4px; font-size: 13.5px; }
+
+  ul.dotlist { padding-left: 20px; }
+  ul.dotlist li { margin-bottom: 4px; font-size: 13.5px; }
+
+  @media print {
+    body { background: white; }
+    .module { box-shadow: none; border: 1px solid #ccc; }
+    .header { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="header">
+  <div class="header-badge">Persiapan UAS 2026</div>
+  <h1>Rangkuman Auditing II</h1>
+  <h2>EACC4416 · Program Studi Akuntansi · Universitas Terbuka</h2>
+  <div class="header-meta">
+    <span>📚 Modul 1–9</span>
+    <span>📝 3 SKS</span>
+    <span>👤 Pengembang: Mei Restiana, S.Pd., M.Acc.</span>
+    <span>📅 2026</span>
+  </div>
+</div>
+
+<!-- TOC -->
+<div class="toc">
+  <h3>Daftar Isi</h3>
+  <ol>
+    <li><a href="#m1">Modul 1 & 2 — Pengujian Pengendalian & Pengujian Substantif</a></li>
+    <li><a href="#m3">Modul 3 — Penyampelan Audit (MUS/PPS)</a></li>
+    <li><a href="#m4">Modul 4 — Audit Siklus Pendapatan</a></li>
+    <li><a href="#m5">Modul 5 — Audit Siklus Pengeluaran</a></li>
+    <li><a href="#m6">Modul 6 — Audit Siklus Produksi & Jasa Kepegawaian</a></li>
+    <li><a href="#m7">Modul 7 — Audit Siklus Investasi & Pendanaan</a></li>
+    <li><a href="#m8">Modul 8 — Audit Investasi & Saldo Kas</a></li>
+    <li><a href="#m9">Modul 9 — Penyelesaian Audit & Tanggung Jawab Pascaaudit</a></li>
+    <li><a href="#asersi">Ringkasan Tujuan Audit (Asersi)</a></li>
+    <li><a href="#tips">Tips Ujian</a></li>
+  </ol>
+</div>
+
+<div class="content">
+
+<!-- MODULE 1 & 2 -->
+<div class="module" id="m1">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 1 & 2</div>
+      <h2>Pengujian Pengendalian & Pengujian Substantif</h2>
+      <p>Prosedur Audit Terhadap Risiko Tertaksir</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Dua Strategi Audit Utama</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Strategi</th><th>Pendekatan</th><th>Cocok Digunakan Ketika</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Primarily Substantive</strong></td><td>Minimal uji pengendalian, perbanyak uji substantif</td><td>Pengendalian lemah atau tidak efisien untuk diuji</td></tr>
+          <tr><td><strong>Lower Assessed Control Risk</strong></td><td>Uji pengendalian dahulu, lalu kurangi uji substantif</td><td>Pengendalian kuat dan efisien untuk diandalkan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Rumus Risiko Audit</h3>
+    <div class="formula">AR = IR × CR × DR</div>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Komponen</th><th>Kepanjangan</th><th>Dikendalikan Auditor?</th></tr></thead>
+        <tbody>
+          <tr><td><strong>AR</strong></td><td>Audit Risk — risiko audit keseluruhan</td><td>Target yang ditetapkan</td></tr>
+          <tr><td><strong>IR</strong></td><td>Inherent Risk — risiko bawaan akun</td><td>❌ Tidak</td></tr>
+          <tr><td><strong>CR</strong></td><td>Control Risk — risiko pengendalian klien</td><td>❌ Tidak (hanya dinilai)</td></tr>
+          <tr><td><strong>DR</strong></td><td>Detection Risk — risiko deteksi auditor</td><td>✅ Ya — dikendalikan melalui prosedur</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-warn">
+      <strong>Kunci</strong>
+      Jika IR dan CR tinggi → DR harus <em>diturunkan</em> → perbanyak dan perkuat uji substantif.
+    </div>
+
+    <h3>Proses Penaksiran Risiko Pengendalian</h3>
+    <div class="flow">
+      <div class="flow-item">Pahami Pengendalian Internal</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Identifikasi Potensi Salah Saji</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Identifikasi Pengendalian Relevan</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Lakukan Uji Pengendalian</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Taksir CR</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Rancang Uji Substantif</div>
+    </div>
+
+    <h3>Perbandingan Uji Pengendalian vs Uji Substantif</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspek</th><th>Uji Pengendalian</th><th>Uji Substantif</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Tujuan</strong></td><td>Menguji efektivitas pengendalian</td><td>Menguji salah saji moneter</td></tr>
+          <tr><td><strong>Objek</strong></td><td>Prosedur dan kebijakan</td><td>Saldo akun dan transaksi</td></tr>
+          <tr><td><strong>Waktu</strong></td><td>Bisa dilakukan interim</td><td>Biasanya akhir tahun</td></tr>
+          <tr><td><strong>Contoh</strong></td><td>Periksa paraf otorisasi faktur</td><td>Konfirmasi saldo piutang</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Tiga Metode Dokumentasi Pengendalian Internal</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Metode</th><th>Deskripsi</th><th>Kelebihan</th><th>Kelemahan</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Narasi (Memo)</strong></td><td>Uraian tertulis alur pengendalian</td><td>Fleksibel, detail</td><td>Sulit untuk sistem kompleks</td></tr>
+          <tr><td><strong>Flowchart</strong></td><td>Diagram visual alur transaksi</td><td>Mudah dipahami, visual</td><td>Butuh keahlian khusus</td></tr>
+          <tr><td><strong>Kuesioner (ICQ)</strong></td><td>Daftar pertanyaan Ya/Tidak</td><td>Cepat dan standar</td><td>Jawaban "Ya" ≠ pengendalian berjalan efektif</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-danger">
+      <strong>Kelemahan Kuesioner yang Sering Diujikan</strong>
+      Kuesioner hanya menangkap <em>desain</em> pengendalian, bukan <em>implementasi aktual</em>. Responden bisa menjawab "Ya" meskipun pengendalian tidak benar-benar dijalankan.
+    </div>
+
+  </div>
+</div>
+
+<!-- MODULE 3 -->
+<div class="module" id="m3">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 3</div>
+      <h2>Penyampelan Audit</h2>
+      <p>MUS / Probability-Proportional-to-Size (PPS)</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Dua Jenis Risiko Penyampelan</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Risiko</th><th>Nama</th><th>Artinya</th><th>Dampak</th></tr></thead>
+        <tbody>
+          <tr><td><span class="badge badge-red">ARIA / Alpha</span></td><td>Risiko Salah Terima</td><td>Menerima populasi yang sebenarnya salah saji</td><td>⚠️ Lebih berbahaya — opini salah</td></tr>
+          <tr><td><span class="badge badge-yellow">ARIR / Beta</span></td><td>Risiko Salah Tolak</td><td>Menolak populasi yang sebenarnya benar</td><td>Tidak efisien — audit lebih banyak</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Rumus MUS (Monetary Unit Sampling)</h3>
+    <div class="formula">
+      n = (BV × RF) ÷ [TM − (AM × EF)]
+    </div>
+    <div class="formula">
+      SI (Interval Penyampelan) = BV ÷ n
+    </div>
+    <div class="box box-info">
+      <strong>Item ≥ SI → Otomatis Terpilih sebagai Sampel</strong>
+      Setiap item dengan nilai lebih besar dari interval penyampelan akan selalu masuk ke dalam sampel secara otomatis.
+    </div>
+
+    <h3>Hubungan Faktor dengan Ukuran Sampel (n)</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Faktor</th><th>Kepanjangan</th><th>Hubungan dengan n</th><th>Logika</th></tr></thead>
+        <tbody>
+          <tr><td><strong>BV ↑</strong></td><td>Book Value / Nilai Buku</td><td>n ↑ (Lurus)</td><td>Populasi lebih besar → perlu lebih banyak sampel</td></tr>
+          <tr><td><strong>RF ↑</strong></td><td>Reliability Factor (ARIA ↓)</td><td>n ↑ (Lurus)</td><td>Risiko lebih ketat → butuh lebih banyak bukti</td></tr>
+          <tr><td><strong>TM ↑</strong></td><td>Tolerable Misstatement</td><td>n ↓ (Terbalik)</td><td>Ambang batas longgar → perlu lebih sedikit sampel</td></tr>
+          <tr><td><strong>AM ↑</strong></td><td>Anticipated Misstatement</td><td>n ↑ (Lurus)</td><td>Ekspektasi salah saji besar → perlu lebih banyak sampel</td></tr>
+          <tr><td><strong>EF ↑</strong></td><td>Expansion Factor</td><td>n ↑ (Lurus)</td><td>Memperbesar dampak AM → penyebut mengecil</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Statistik vs Non-Statistik</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspek</th><th>Penyampelan Statistik</th><th>Penyampelan Non-Statistik</th></tr></thead>
+        <tbody>
+          <tr><td>Pemilihan sampel</td><td>Acak / sistematis terukur</td><td>Pertimbangan auditor</td></tr>
+          <tr><td>Kuantifikasi risiko</td><td>Bisa dihitung secara matematis</td><td>Tidak bisa dikuantifikasi</td></tr>
+          <tr><td>Biaya</td><td>Lebih mahal</td><td>Lebih murah</td></tr>
+          <tr><td>Dokumentasi</td><td>Ketat dan formal</td><td>Lebih fleksibel</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODULE 4 -->
+<div class="module" id="m4">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 4</div>
+      <h2>Audit Siklus Pendapatan</h2>
+      <p>Penjualan, Penerimaan Kas & Piutang Usaha</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Asersi Utama & Risikonya</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Asersi</th><th>Risiko Utama</th><th>Arah Penelusuran</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Keterjadian (Occurrence)</strong></td><td>Penjualan fiktif → overstatement</td><td>Jurnal Penjualan → Dokumen Pengiriman</td></tr>
+          <tr><td><strong>Kelengkapan (Completeness)</strong></td><td>Penjualan tidak dicatat → understatement</td><td>Dokumen Pengiriman → Jurnal Penjualan</td></tr>
+          <tr><td><strong>Keakuratan (Accuracy)</strong></td><td>Jumlah faktur salah</td><td>Hitung ulang faktur & bandingkan harga</td></tr>
+          <tr><td><strong>Cut-off</strong></td><td>Dicatat di periode yang salah</td><td>Periksa transaksi sekitar tanggal neraca</td></tr>
+          <tr><td><strong>Klasifikasi</strong></td><td>Masuk akun yang salah</td><td>Telaah jurnal dan dokumen</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Unit Sampling — Mana yang Tepat?</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tujuan Uji</th><th>Unit Sampling</th><th>Alasan</th></tr></thead>
+        <tbody>
+          <tr><td>Uji Keterjadian</td><td><span class="badge badge-blue">Jurnal Penjualan</span></td><td>Mulai dari catatan → telusuri ke dokumen fisik</td></tr>
+          <tr><td>Uji Kelengkapan</td><td><span class="badge badge-green">Dokumen Pengiriman</span></td><td>Mulai dari fakta fisik → pastikan sudah dicatat</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-warn">
+      <strong>Mengapa Dokumen Pengiriman Lebih Kuat untuk Uji Kelengkapan?</strong>
+      Dokumen pengiriman merepresentasikan kejadian ekonomi nyata (barang sudah keluar). Faktur penjualan hanya ada kalau sudah dibuat — jika pengiriman sengaja tidak dibuatkan faktur, tidak akan pernah masuk populasi sampel.
+    </div>
+
+    <h3>Pengendalian Kunci Siklus Pendapatan</h3>
+    <ul class="checklist">
+      <li>Otorisasi kredit pelanggan sebelum pengiriman dilakukan</li>
+      <li>Pemisahan fungsi: penjualan, pengiriman, penagihan, pencatatan harus terpisah</li>
+      <li>Faktur prenumbered dan dipertanggungjawabkan urutan nomornya</li>
+      <li>Rekonsiliasi periodik antara dokumen pengiriman dan faktur penjualan</li>
+      <li>Review laporan aging piutang secara berkala</li>
+    </ul>
+
+    <h3>Konfirmasi Piutang</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Jenis</th><th>Cara Kerja</th><th>Digunakan Ketika</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Konfirmasi Positif</strong></td><td>Pelanggan diminta membalas apakah setuju atau tidak</td><td>Risiko tinggi, piutang material, pengendalian lemah</td></tr>
+          <tr><td><strong>Konfirmasi Negatif</strong></td><td>Pelanggan hanya membalas jika tidak setuju</td><td>Risiko rendah, banyak akun kecil, pengendalian kuat</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- MODULE 5 -->
+<div class="module" id="m5">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 5</div>
+      <h2>Audit Siklus Pengeluaran</h2>
+      <p>Pembelian, Pengeluaran Kas & Utang Usaha</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Alur Dokumen Siklus Pengeluaran</h3>
+    <div class="flow">
+      <div class="flow-item">Purchase Requisition</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Purchase Order</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Receiving Report</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Vendor Invoice</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Voucher</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-item">Cek / Pembayaran</div>
+    </div>
+
+    <h3>Pengendalian Kunci</h3>
+    <ul class="checklist">
+      <li>Pemisahan tugas: pemesanan, penerimaan barang, pencatatan, dan pembayaran harus dipisah</li>
+      <li>Voucher system: semua pembayaran wajib didukung voucher lengkap yang disetujui</li>
+      <li>Cap "LUNAS/PAID" pada dokumen pendukung setelah cek ditandatangani → cegah pembayaran ganda</li>
+      <li>Cek prenumbered: semua nomor dipertanggungjawabkan termasuk yang dibatalkan (dan dimutilasi)</li>
+      <li>Controller me-review semua dokumen sebelum menandatangani cek</li>
+    </ul>
+
+    <h3>Asersi Utama Utang Usaha</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Asersi</th><th>Risiko</th><th>Prosedur Kunci</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Kelengkapan</strong></td><td>Utang sengaja tidak dicatat (understatement)</td><td>Search for unrecorded liabilities</td></tr>
+          <tr><td><strong>Keterjadian</strong></td><td>Utang fiktif (overstatement)</td><td>Vouching ke dokumen pendukung</td></tr>
+          <tr><td><strong>Cut-off</strong></td><td>Dicatat di periode yang salah</td><td>Periksa transaksi sekitar tanggal neraca</td></tr>
+          <tr><td><strong>Keakuratan</strong></td><td>Jumlah tidak sesuai faktur</td><td>Hitung ulang dan cocokkan faktur</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-danger">
+      <strong>Perbedaan Penting: Risiko Utang vs Piutang</strong>
+      Risiko utama utang usaha adalah <em>understatement</em> (sengaja tidak dicatat untuk memperkecil kewajiban). Berbeda dengan piutang yang berisiko overstatement (dicatat lebih besar).
+    </div>
+
+  </div>
+</div>
+
+<!-- MODULE 6 -->
+<div class="module" id="m6">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 6</div>
+      <h2>Audit Siklus Produksi & Jasa Kepegawaian</h2>
+      <p>Persediaan, Penggajian & Karyawan</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Persediaan — Risiko Utama</h3>
+    <ul class="dotlist">
+      <li>Persediaan fiktif atau tidak ada fisiknya</li>
+      <li>Salah penilaian metode (FIFO, Average, dll.)</li>
+      <li>Persediaan usang tidak diturunkan nilainya</li>
+      <li>Salah cut-off antara barang masuk dan keluar</li>
+    </ul>
+    <div class="box box-warn">
+      <strong>Prosedur Wajib: Observasi Stock Opname</strong>
+      Kehadiran fisik auditor saat penghitungan persediaan adalah prosedur audit yang wajib dilakukan. Tidak bisa digantikan dengan prosedur lain.
+    </div>
+
+    <h3>Penggajian — Risiko Utama & Pengendalian</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Risiko</th><th>Deskripsi</th><th>Pengendalian Pencegah</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Karyawan Fiktif</strong></td><td>Nama di daftar gaji tidak benar-benar bekerja</td><td>File induk karyawan hanya diubah oleh SDM (terpisah dari payroll)</td></tr>
+          <tr><td><strong>Karyawan Berhenti Masih Digaji</strong></td><td>Proses pemberhentian tidak diinformasikan ke payroll</td><td>SDM wajib segera update file induk saat ada pemberhentian</td></tr>
+          <tr><td><strong>Tarif Gaji Tidak Diotorisasi</strong></td><td>Gaji dibayar melebihi yang disetujui</td><td>Tarif gaji hanya diubah oleh manajemen senior / SDM</td></tr>
+          <tr><td><strong>Jam Kerja Tidak Akurat</strong></td><td>Lembur dibesar-besarkan</td><td>Otorisasi jam kerja oleh supervisor sebelum diproses</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-danger">
+      <strong>Ini yang Sering Diujikan: Karyawan Fiktif</strong>
+      Auditor HARUS berkoordinasi dengan departemen SDM untuk memverifikasi keabsahan karyawan. Fokus semata pada kartu waktu dan cek gaji saja tidak cukup — itu hanya menguji akurasi perhitungan, bukan keabsahan karyawan.
+    </div>
+
+  </div>
+</div>
+
+<!-- MODULE 7 -->
+<div class="module" id="m7">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 7</div>
+      <h2>Audit Siklus Investasi & Pendanaan</h2>
+      <p>Aset Tetap, Utang Jangka Panjang & Ekuitas</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Perbedaan Pendekatan: Beban Perbaikan vs Beban Penyusutan</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspek</th><th>Beban Perbaikan</th><th>Beban Penyusutan</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Fokus Audit</strong></td><td>Apakah klasifikasinya tepat?</td><td>Apakah perhitungannya akurat?</td></tr>
+          <tr><td><strong>Risiko Utama</strong></td><td>Pengeluaran modal salah diklasifikasi sebagai beban</td><td>Metode, masa manfaat, nilai residu salah diestimasi</td></tr>
+          <tr><td><strong>Arah Pengujian</strong></td><td>Uji overstatement beban / understatement aset</td><td>Uji keakuratan dan konsistensi perhitungan</td></tr>
+          <tr><td><strong>Dokumen Utama</strong></td><td>Faktur, work order, kontrak</td><td>Kebijakan akuntansi, daftar aset, jadwal penyusutan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>File Audit Permanen — Kapan Digunakan?</h3>
+    <div class="box box-info">
+      <strong>Simpan di File Permanen Jika Informasinya Relevan Lebih dari Satu Tahun</strong>
+      Contoh: Perjanjian utang jangka panjang (hipotek 20 tahun), akta pendirian, daftar aset tetap, kebijakan penyusutan. Dokumen-dokumen ini tidak perlu dikumpulkan ulang setiap tahun.
+    </div>
+
+    <h3>Prosedur Utama Audit Utang Jangka Panjang</h3>
+    <ul class="checklist">
+      <li>Konfirmasi langsung ke kreditur — verifikasi saldo, suku bunga, dan syarat pinjaman</li>
+      <li>Hitung ulang saldo utang dan beban bunga berdasarkan jadwal amortisasi</li>
+      <li>Periksa covenant — pastikan tidak ada pelanggaran yang menyebabkan utang jatuh tempo lebih awal</li>
+      <li>Verifikasi klasifikasi: porsi jangka pendek vs jangka panjang sudah benar</li>
+      <li>Pastikan pengungkapan di catatan laporan keuangan lengkap</li>
+    </ul>
+
+  </div>
+</div>
+
+<!-- MODULE 8 -->
+<div class="module" id="m8">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 8</div>
+      <h2>Audit Investasi & Saldo Kas</h2>
+      <p>Lapping, Kiting & Prosedur Kas</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Dua Fraud Utama dalam Kas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th></th><th>Lapping</th><th>Kiting</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Definisi</strong></td><td>Mencuri penerimaan dari pelanggan A, ditutupi dengan pembayaran dari pelanggan B</td><td>Menerbitkan cek dari rekening A (tidak dicatat beredar), dicatat sebagai setoran di rekening B → saldo kas tampak lebih besar</td></tr>
+          <tr><td><strong>Syarat Terjadi</strong></td><td>Satu orang akses kas DAN memelihara buku besar piutang</td><td>Ada kewenangan menerbitkan dan mencatat cek tanpa pengawasan memadai</td></tr>
+          <tr><td><strong>Deteksi Terbaik</strong></td><td>Bandingkan jurnal penerimaan kas dengan slip setoran harian</td><td>Buat jadwal transfer antarbank (bank transfer schedule)</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Prosedur Utama Audit Kas</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Prosedur</th><th>Tujuan Audit</th></tr></thead>
+        <tbody>
+          <tr><td>Konfirmasi saldo bank langsung ke bank</td><td>Keberadaan dan keakuratan</td></tr>
+          <tr><td>Rekonsiliasi bank</td><td>Kelengkapan dan keakuratan</td></tr>
+          <tr><td>Laporan bank cut-off (7–10 hari setelah tanggal neraca)</td><td>Deteksi window dressing dan kiting</td></tr>
+          <tr><td>Jadwal transfer antarbank</td><td>Deteksi kiting</td></tr>
+          <tr><td>Bandingkan jurnal kas dengan slip setoran</td><td>Deteksi lapping</td></tr>
+          <tr><td>Hitung fisik kas kecil</td><td>Keberadaan</td></tr>
+          <tr><td>Periksa dokumen pengisian kas kecil</td><td>Keterjadian dan keakuratan</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-info">
+      <strong>Laporan Bank Cut-Off</strong>
+      Auditor meminta laporan bank secara langsung dari bank untuk 7–10 hari setelah tanggal neraca. Digunakan untuk memverifikasi bahwa cek beredar benar-benar dicairkan setelah akhir tahun, bukan window dressing.
+    </div>
+
+  </div>
+</div>
+
+<!-- MODULE 9 -->
+<div class="module" id="m9">
+  <div class="module-header">
+    <div>
+      <div class="module-num">MODUL 9</div>
+      <h2>Penyelesaian Audit & Tanggung Jawab Pascaaudit</h2>
+      <p>Going Concern, Subsequent Events & Opini Audit</p>
+    </div>
+  </div>
+  <div class="module-body">
+
+    <h3>Subsequent Events vs Subsequent Discovery of Facts</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Aspek</th><th>Subsequent Events</th><th>Subsequent Discovery of Facts</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Kapan Terjadi</strong></td><td>Setelah tanggal neraca, <em>sebelum</em> laporan diterbitkan</td><td><em>Setelah</em> laporan audit diterbitkan</td></tr>
+          <tr><td><strong>Tanggung Jawab Auditor</strong></td><td>Aktif menyelidiki dan menyesuaikan laporan</td><td>Reaktif — bertindak setelah mengetahui fakta baru</td></tr>
+          <tr><td><strong>Tindakan Jika Material</strong></td><td>Minta klien sesuaikan laporan keuangan</td><td>Minta klien revisi; jika menolak, beritahu pengguna laporan</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>Going Concern — Indikator Keraguan</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kategori</th><th>Indikator</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Keuangan</strong></td><td>Kerugian operasional berulang · Arus kas negatif · Rasio modal kerja &lt; 1,0 · Gagal bayar utang · Defisit ekuitas</td></tr>
+          <tr><td><strong>Operasional</strong></td><td>Kehilangan pelanggan utama · Kesulitan rekrut karyawan kunci · Ketergantungan pada satu produk/pasar</td></tr>
+          <tr><td><strong>Lainnya</strong></td><td>Tuntutan hukum material · Perubahan regulasi yang merugikan · Kehilangan lisensi utama</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="box box-warn">
+      <strong>Evaluasi Rencana Manajemen untuk Going Concern</strong>
+      Auditor tidak bisa begitu saja menerima pernyataan manajemen. Harus ada bukti konkret: kontrak yang sudah ditandatangani, term sheet dari bank, atau data historis yang mendukung proyeksi. Rencana yang baru sebatas niat tidak cukup untuk menghilangkan keraguan.
+    </div>
+
+    <h3>Jenis Opini Audit & Kondisinya</h3>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Kondisi</th><th>Opini</th></tr></thead>
+        <tbody>
+          <tr><td>Laporan keuangan wajar, pengendalian efektif</td><td><span class="badge badge-green">Wajar Tanpa Pengecualian (WTP)</span></td></tr>
+          <tr><td>Ada keraguan going concern tapi rencana manajemen memadai</td><td><span class="badge badge-green">WTP</span> + Paragraf Penekanan (Emphasis of Matter)</td></tr>
+          <tr><td>Keraguan going concern tidak dapat diatasi</td><td><span class="badge badge-yellow">WTP + Paragraf Going Concern</span></td></tr>
+          <tr><td>Salah saji material tapi terbatas (tidak pervasif)</td><td><span class="badge badge-yellow">Wajar Dengan Pengecualian (WDP)</span></td></tr>
+          <tr><td>Salah saji material dan pervasif</td><td><span class="badge badge-red">Tidak Wajar (Adverse)</span></td></tr>
+          <tr><td>Ruang lingkup dibatasi secara signifikan</td><td><span class="badge badge-red">Tidak Memberikan Pendapat (Disclaimer)</span></td></tr>
+          <tr><td>Terdapat kelemahan material pengendalian internal</td><td><span class="badge badge-red">Adverse atas Pengendalian Internal</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+</div>
+
+<!-- ASERSI RINGKASAN -->
+<div class="module" id="asersi">
+  <div class="module-header">
+    <div>
+      <div class="module-num">RINGKASAN</div>
+      <h2>Tujuan Audit (Asersi Manajemen)</h2>
+      <p>Berlaku untuk semua siklus transaksi</p>
+    </div>
+  </div>
+  <div class="module-body">
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Tujuan Audit</th><th>Pertanyaan Kunci</th><th>Risiko Jika Gagal</th><th>Contoh Prosedur</th></tr></thead>
+        <tbody>
+          <tr><td><strong>Keterjadian</strong></td><td>Apakah transaksi benar-benar terjadi?</td><td>Overstatement</td><td>Vouching: dari jurnal → dokumen pendukung</td></tr>
+          <tr><td><strong>Kelengkapan</strong></td><td>Apakah semua transaksi sudah dicatat?</td><td>Understatement</td><td>Tracing: dari dokumen → jurnal</td></tr>
+          <tr><td><strong>Keakuratan</strong></td><td>Apakah jumlahnya benar?</td><td>Salah saji moneter</td><td>Hitung ulang, bandingkan dengan dokumen</td></tr>
+          <tr><td><strong>Klasifikasi</strong></td><td>Apakah dicatat di akun yang tepat?</td><td>Salah saji penyajian</td><td>Telaah jurnal dan buku besar</td></tr>
+          <tr><td><strong>Cut-off</strong></td><td>Apakah dicatat di periode yang tepat?</td><td>Salah saji antar periode</td><td>Uji transaksi sekitar tanggal neraca</td></tr>
+          <tr><td><strong>Penilaian</strong></td><td>Apakah nilainya sesuai standar?</td><td>Salah saji neraca</td><td>Evaluasi metode penilaian</td></tr>
+          <tr><td><strong>Hak & Kewajiban</strong></td><td>Apakah aset/utang benar milik/kewajiban entitas?</td><td>Salah saji kepemilikan</td><td>Periksa dokumen kepemilikan</td></tr>
+          <tr><td><strong>Penyajian & Pengungkapan</strong></td><td>Apakah diungkapkan secara memadai?</td><td>Informasi menyesatkan</td><td>Bandingkan dengan persyaratan standar</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS UJIAN -->
+<div class="module" id="tips">
+  <div class="module-header">
+    <div>
+      <div class="module-num">TIPS UAS</div>
+      <h2>Tips Mengerjakan Soal Ujian</h2>
+      <p>Pola soal yang sering muncul</p>
+    </div>
+  </div>
+  <div class="module-body">
+    <div class="tips-grid">
+      <div class="tip-card">
+        <h4>Soal Klasifikasi Pengecualian</h4>
+        Tanya dulu: ada dampak moneter? → Salah Saji Moneter. Prosedur pengendalian tidak dijalankan? → Penyimpangan Pengendalian. Bisa keduanya jika keduanya terpenuhi.
+      </div>
+      <div class="tip-card">
+        <h4>Soal MUS / Ukuran Sampel</h4>
+        Hafalkan rumus n = (BV × RF) ÷ [TM − (AM × EF)] dan arah hubungan setiap faktor. Selalu bulatkan ke atas. Jangan lupa hitung SI = BV ÷ n.
+      </div>
+      <div class="tip-card">
+        <h4>Soal Arah Penelusuran</h4>
+        Dari catatan ke dokumen = uji <strong>Keterjadian</strong>. Dari dokumen ke catatan = uji <strong>Kelengkapan</strong>. Ini adalah perbedaan paling dasar yang sering muncul.
+      </div>
+      <div class="tip-card">
+        <h4>Soal Going Concern</h4>
+        Identifikasi indikator keraguan dulu (keuangan, operasional, lainnya), lalu evaluasi rencana manajemen secara kritis. Rencana tanpa bukti konkret tidak cukup.
+      </div>
+      <div class="tip-card">
+        <h4>Soal Subsequent Events</h4>
+        Kuncinya: apakah sebelum atau sesudah laporan audit diterbitkan? Sebelum = Subsequent Event. Sesudah = Subsequent Discovery of Facts. Fakta yang sudah ada di tanggal neraca tapi baru ditemukan kemudian = Discovery of Facts.
+      </div>
+      <div class="tip-card">
+        <h4>Soal Lapping vs Kiting</h4>
+        Lapping → manipulasi penerimaan kas dari pelanggan → deteksi: bandingkan jurnal kas dengan slip setoran. Kiting → transfer antarbank untuk memperbesar saldo → deteksi: jadwal transfer antarbank.
+      </div>
+      <div class="tip-card">
+        <h4>Soal Penggajian</h4>
+        Selalu perhatikan risiko karyawan fiktif. Auditor wajib koordinasi dengan SDM, bukan hanya periksa kartu waktu dan cek gaji.
+      </div>
+      <div class="tip-card">
+        <h4>Soal Dokumentasi Pengendalian</h4>
+        Ada 3 metode: narasi, flowchart, kuesioner. Kuesioner memiliki kelemahan: jawaban "Ya" tidak menjamin pengendalian berjalan efektif di lapangan.
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- REFERENCE -->
+<div class="reference">
+  <h4>Daftar Referensi</h4>
+  <ul class="dotlist">
+    <li>Sumiyana, Bone H., Pribadi A., dkk. (2022). <em>Auditing II Edisi 4 (EKSI4310)</em>. Universitas Terbuka. Modul 1–9.</li>
+    <li>Arens, A.A., Elder, R.J., Beasley, M.S., & Hogan, C.E. (2020). <em>Auditing and Assurance Services International Perspectives 17th ed.</em> Pearson Education.</li>
+    <li>IAPI. (2021). <em>Standar Audit (SA) 315, 330, 530</em> (Revisi 2021).</li>
+    <li>IAI. (2023). <em>Kode Etik Akuntan Indonesia</em>.</li>
+  </ul>
+</div>
+
+</div><!-- end content -->
+
+<div class="footer">
+  Rangkuman ini disusun sebagai bahan persiapan UAS Auditing II (EACC4416) · Universitas Terbuka · Program Studi Akuntansi · 2026
+</div>
+
+</body>
+</html>
